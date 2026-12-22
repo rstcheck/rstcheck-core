@@ -142,7 +142,7 @@ Supported languages in code blocks
     :alt: GitHub - Last Commit
 
 .. |gh_stars| image:: https://img.shields.io/github/stars/rstcheck/rstcheck-core.svg?style=flat-square&logo=github
-    :target: https://github.com/rstcheck/rstcheck-core/
+    :target: https://github.com/rstcheck/rstcheck-core/stargazers
     :alt: Github - Stars
 
 .. |gh_forks| image:: https://img.shields.io/github/forks/rstcheck/rstcheck-core.svg?style=flat-square&logo=github
@@ -154,5 +154,5 @@ Supported languages in code blocks
     :alt: Github - Contributors
 
 .. |gh_watchers| image:: https://img.shields.io/github/watchers/rstcheck/rstcheck-core.svg?style=flat-square&logo=github
-    :target: https://github.com/rstcheck/rstcheck-core/
+    :target: https://github.com/rstcheck/rstcheck-core/watchers
     :alt: Github - Watchers
