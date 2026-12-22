@@ -92,15 +92,15 @@ Supported languages in code blocks
 
 
 .. |gha_tests| image:: https://img.shields.io/github/actions/workflow/status/rstcheck/rstcheck-core/test.yml?branch=main&style=flat-square&logo=github&label=Test%20code
-    :target: https://github.com/rstcheck/rstcheck-core/actions/workflows/test.yaml
+    :target: https://github.com/rstcheck/rstcheck-core/actions/workflows/test.yml
     :alt: Test status
 
 .. |gha_docu| image:: https://img.shields.io/github/actions/workflow/status/rstcheck/rstcheck-core/documentation.yml?branch=main&style=flat-square&logo=github&label=Test%20documentation
-    :target: https://github.com/rstcheck/rstcheck-core/actions/workflows/documentation.yaml
+    :target: https://github.com/rstcheck/rstcheck-core/actions/workflows/documentation.yml
     :alt: Documentation status
 
 .. |gha_qa| image:: https://img.shields.io/github/actions/workflow/status/rstcheck/rstcheck-core/qa.yml?branch=main&style=flat-square&logo=github&label=QA
-    :target: https://github.com/rstcheck/rstcheck-core/actions/workflows/qa.yaml
+    :target: https://github.com/rstcheck/rstcheck-core/actions/workflows/qa.yml
     :alt: QA status
 
 .. |pre_commit_ci| image:: https://results.pre-commit.ci/badge/github/rstcheck/rstcheck-core/main.svg
