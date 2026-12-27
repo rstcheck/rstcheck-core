@@ -107,7 +107,7 @@ class RstcheckMainRunner:
 
         Clear the current file list. Then get the file and directory paths specified with
         ``self.check_paths`` attribute set on initialization and search them for rst files
-        to check. Add those files to the file list.
+        to check. Skip directories and files matching the configured exclusion patterns.
         """
         logger.debug("Updating list of files to check.")
         paths = list(self.check_paths)
@@ -127,6 +127,8 @@ class RstcheckMainRunner:
             path = paths.pop(0)
             resolved_path = path.resolve()
             if self.config.recursive and resolved_path.is_dir():
+                if self._is_excluded(path):
+                    continue
                 for root, directories, children in os.walk(path):
                     root_path = pathlib.Path(root)
                     paths += [
@@ -134,11 +136,24 @@ class RstcheckMainRunner:
                         for f in children
                         if checkable_rst_file((root_path / f).resolve())
                     ]
-                    directories[:] = [d for d in directories if not d.startswith(".")]
+                    directories[:] = [
+                        d
+                        for d in directories
+                        if not d.startswith(".") and not self._is_excluded(root_path / d)
+                    ]
                 continue
 
             if checkable_rst_file(resolved_path):
                 self._files_to_check.append(path)
+
+        if self.config.exclude_patterns:
+            self._files_to_check = [
+                path for path in self._files_to_check if not self._is_excluded(path)
+            ]
+
+    def _is_excluded(self, path: pathlib.Path) -> bool:
+        """Check a file or directory against the configured glob patterns."""
+        return any(path.match(pattern) for pattern in self.config.exclude_patterns or ())
 
     def _filter_nonexisting_paths(self, paths: list[pathlib.Path]) -> list[pathlib.Path]:
         """Filter non-existing paths out.

@@ -179,10 +179,50 @@ class TestRstcheckMainRunnerFileListUpdater:
         assert tmp_path / "rst2.rst" in _runner._files_to_check
 
     @staticmethod
-    def test_dash_as_file() -> None:
+    def test_exclude_patterns_recursive(tmp_path: pathlib.Path) -> None:
+        """Skip matching directories and files, and refresh when exclusions change."""
+        dependency = tmp_path / "vendor" / "module" / "readme.rst"
+        generated = tmp_path / "docs" / "generated-api.rst"
+        kept = tmp_path / "docs" / "vendor.rst"
+        for path in (dependency, generated, kept):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        init_config = config.RstcheckConfig(
+            recursive=True, exclude_patterns=["vendor", "generated-*.rst"]
+        )
+        _runner = runner.RstcheckMainRunner([tmp_path], init_config)
+
+        assert _runner.files_to_check == [kept]
+        assert not _runner.nonexisting_paths
+        assert not runner.RstcheckMainRunner([tmp_path / "vendor"], init_config).files_to_check
+
+        _runner.config.exclude_patterns = []
+        _runner.update_file_list()
+
+        assert set(_runner.files_to_check) == {dependency, generated, kept}
+
+    @staticmethod
+    def test_exclude_patterns_explicit_files(tmp_path: pathlib.Path) -> None:
+        """A path pattern excludes only the matching file, preserving missing inputs."""
+        kept = tmp_path / "index.rst"
+        excluded = tmp_path / "generated" / "index.rst"
+        missing = tmp_path / "generated" / "missing.rst"
+        excluded.parent.mkdir()
+        excluded.touch()
+        kept.touch()
+        init_config = config.RstcheckConfig(exclude_patterns=["generated/*.rst"])
+
+        _runner = runner.RstcheckMainRunner([excluded, kept, missing], init_config)
+
+        assert _runner.files_to_check == [kept]
+        assert _runner.nonexisting_paths == [missing]
+
+    @staticmethod
+    @pytest.mark.parametrize("exclude_patterns", [None, ["*"]])
+    def test_dash_as_file(exclude_patterns: list[str] | None) -> None:
         """Test dash as file."""
         file_list = [pathlib.Path("-")]
-        init_config = config.RstcheckConfig()
+        init_config = config.RstcheckConfig(exclude_patterns=exclude_patterns)
         _runner = runner.RstcheckMainRunner(file_list, init_config)
 
         _runner.update_file_list()  # act
