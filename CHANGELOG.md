@@ -19,6 +19,12 @@ NOTE: please use them in this order.
 
 [diff v1.3.2...main](https://github.com/rstcheck/rstcheck-core/compare/v1.3.2...main)
 
+### Bugfixes
+
+- Include the missing external checker in Windows file-not-found errors for
+  C, C++ and Bash code blocks.
+  ([#65](https://github.com/rstcheck/rstcheck-core/issues/65))
+
 ## [v1.3.2 (2026-08-23)](https://github.com/rstcheck/rstcheck-core/releases/v1.3.2)
 
 [diff v1.3.1...v1.3.2](https://github.com/rstcheck/rstcheck-core/compare/v1.3.1...v1.3.2)

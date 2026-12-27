@@ -1144,6 +1144,25 @@ int main()
         assert "error: 'x' was not declared in this scope" in result[0]["message"]
 
     @staticmethod
+    @pytest.mark.parametrize("filename", [None, "missing-directory"])
+    def test_check_c_identifies_missing_file(
+        filename: str | None,
+        monkeypatch: pytest.MonkeyPatch,
+        mocker: pytest_mock.MockerFixture,
+    ) -> None:
+        """Name the configured compiler only if the OS did not identify the missing file."""
+        monkeypatch.setenv("CC", "custom-cc")
+        error = FileNotFoundError(2, "File not found", filename)
+        mocker.patch("subprocess.run", side_effect=error)
+        cb_checker = checker.CodeBlockChecker("<string>")
+
+        with pytest.raises(FileNotFoundError) as exc_info:
+            list(cb_checker.check_c("int x;"))
+
+        assert exc_info.value is error
+        assert exc_info.value.filename == (filename or "custom-cc")
+
+    @staticmethod
     def test__run_in_subprocess_returns_none_on_ok_cpp_code_block() -> None:
         """Test ``_run_in_subprocess`` returns ``None`` on ok c++ code block."""
         source = """

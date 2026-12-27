@@ -306,6 +306,11 @@ Supported languages are:
 - reStructuredText
 - YAML
 
+Checking C, C++ and Bash blocks requires external programs. If a
+``FileNotFoundError`` names a missing checker, make sure it is on ``PATH``
+or ignore the corresponding language. The C and C++ compilers default to
+``gcc`` and ``g++`` and can be set with ``CC`` and ``CXX``, respectively.
+
 
 Ignore specific error messages
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
