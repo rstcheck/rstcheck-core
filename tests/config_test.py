@@ -52,6 +52,14 @@ def test_default_values_for_config() -> None:
     assert result.ignore_messages is None
     assert result.config_path is None
     assert result.recursive is None
+    assert result.exclude_patterns is None
+
+
+@pytest.mark.parametrize("pattern", ["", "."])
+def test_empty_exclude_pattern(pattern: str) -> None:
+    """Reject empty patterns before starting file discovery."""
+    with pytest.raises(ValueError, match="Empty exclude pattern"):
+        config.RstcheckConfig(exclude_patterns=[pattern])
 
 
 class TestSplitStrValidator:

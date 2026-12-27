@@ -204,6 +204,28 @@ By default only files passed to the CLI runner are checked and directories are i
 When this config is set, passed directories are searched recursively for rst source files.
 
 
+Excluding files and directories
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When using the library, set ``exclude_patterns`` on ``RstcheckConfig`` to skip files
+and directories during file discovery.
+The following runner skips directories named ``vendor`` and generated files under ``docs``.
+
+.. code-block:: python
+
+    from pathlib import Path
+
+    from rstcheck_core.config import RstcheckConfig
+    from rstcheck_core.runner import RstcheckMainRunner
+
+    config = RstcheckConfig(recursive=True, exclude_patterns=["vendor", "generated-*.rst"])
+    runner = RstcheckMainRunner([Path("docs")], config)
+
+Patterns use :py:meth:`pathlib.PurePath.match` on each file or directory path.
+Matching directories are not searched. For files passed directly, match the file path
+itself, for example ``vendor/*.rst``. Standard input (``-``) is unaffected.
+
+
 Report level
 ~~~~~~~~~~~~
 

@@ -192,7 +192,17 @@ class RstcheckConfig(RstcheckConfigFile):
 
     config_path: pathlib.Path | None = None
     recursive: bool | None = None
+    exclude_patterns: list[str] | None = None
     warn_unknown_settings: bool | None = None
+
+    @pydantic.field_validator("exclude_patterns")
+    @classmethod
+    def valid_exclude_patterns(cls, value: list[str] | None) -> list[str] | None:
+        """Reject empty patterns before calling ``Path.match()``."""
+        if value and any(not pathlib.Path(pattern).parts for pattern in value):
+            msg = "Empty exclude pattern"
+            raise ValueError(msg)
+        return value
 
 
 class _RstcheckConfigINIFile(pydantic.BaseModel):
