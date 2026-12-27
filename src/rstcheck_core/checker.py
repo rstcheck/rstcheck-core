@@ -908,17 +908,22 @@ class CodeBlockChecker:
             mode="wb", suffix=filename_suffix, delete=False
         ) as temporary_file:
             temporary_file_path = pathlib.Path(temporary_file.name)
-            try:
-                temporary_file.write(code.encode("utf-8"))
-                temporary_file.flush()
-                temporary_file.close()
+            temporary_file.write(code.encode("utf-8"))
+            temporary_file.flush()
+            temporary_file.close()
 
+            try:
                 subprocess.run(  # noqa: S603
                     [*arguments, temporary_file.name],
                     capture_output=True,
                     cwd=source_origin_path.parent,
                     check=True,
                 )
+            except FileNotFoundError as exc:
+                # Windows can report WinError 2 without naming the missing executable.
+                if exc.filename is None:
+                    exc.filename = arguments[0]
+                raise
             except subprocess.CalledProcessError as exc:
                 return (exc.stderr.decode(encoding), temporary_file_path)
 
