@@ -61,10 +61,11 @@ def get_sphinx_directives_and_roles() -> tuple[list[str], list[str]]:
     """
     _extras.install_guard("sphinx")
 
-    sphinx_directives = list(sphinx.domains.std.StandardDomain.directives)
-    sphinx_roles = list(sphinx.domains.std.StandardDomain.roles)
+    sphinx_directives: list[str] = []
+    sphinx_roles: list[str] = []
 
     for domain in [
+        sphinx.domains.std.StandardDomain,
         sphinx.domains.c.CDomain,
         sphinx.domains.cpp.CPPDomain,
         sphinx.domains.javascript.JavaScriptDomain,

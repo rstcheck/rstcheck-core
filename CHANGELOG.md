@@ -19,6 +19,12 @@ NOTE: please use them in this order.
 
 [diff v1.3.2...main](https://github.com/rstcheck/rstcheck-core/compare/v1.3.2...main)
 
+### Bugfixes
+
+- Fixed hyperlink targets being reported as not referenced when they are referenced via sphinx's
+  `ref`, `numref` or `any` role ([#4](https://github.com/rstcheck/rstcheck-core/issues/4))
+- Fixed roles and directives with explicit `std:` domain, e.g. `:std:ref:`, being reported as unknown
+
 ## [v1.3.2 (2026-08-23)](https://github.com/rstcheck/rstcheck-core/releases/v1.3.2)
 
 [diff v1.3.1...v1.3.2](https://github.com/rstcheck/rstcheck-core/compare/v1.3.1...v1.3.2)

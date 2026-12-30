@@ -368,3 +368,76 @@ class TestInlineFlowControlComments:
         assert len(result) == 1
         err_msgs = "  ".join([e["message"] for e in result])
         assert len(re.findall(r"'\(' was never closed", err_msgs)) == 1
+
+
+class TestReferenceRoles:
+    """Test hyperlink targets referenced by Sphinx roles are not reported. See #4."""
+
+    @staticmethod
+    def _get_messages(source: str, path: pathlib.Path) -> list[str]:
+        test_file = path / "test.rst"
+        test_file.write_text(source)
+        init_config = config.RstcheckConfig(report_level=config.ReportLevel.INFO)
+        return [e["message"] for e in checker.check_file(test_file, init_config)]
+
+    @pytest.mark.skipif(not _extras.SPHINX_INSTALLED, reason="Depends on sphinx extra.")
+    @pytest.mark.parametrize(
+        "reference",
+        [
+            ":ref:`my-label`",
+            ":ref:`My-Label`",
+            ":ref:`some title <my-label>`",
+            ":ref:`some\ntitle <my-label>`",
+            ":numref:`my-label`",
+            ":any:`my-label`",
+            ":std:ref:`my-label`",
+            ".. seealso:: :ref:`my-label`",
+            ".. versionadded:: 1.0\n\n   See :ref:`title <my-label>`.",
+        ],
+    )
+    @pytest.mark.parametrize("target_first", [True, False])
+    def test_referenced_target_is_not_reported(
+        self, reference: str, target_first: bool, tmp_path: pathlib.Path
+    ) -> None:
+        """Test referenced target is not reported regardless of the order."""
+        parts = [".. _my-label:\n\nTitle\n=====\n", f"{reference}\n"]
+
+        result = self._get_messages("\n".join(parts if target_first else reversed(parts)), tmp_path)
+
+        assert not result
+
+    @pytest.mark.skipif(not _extras.SPHINX_INSTALLED, reason="Depends on sphinx extra.")
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "No reference.",
+            ":ref:`other-label`",
+            ":doc:`my-label`",
+            "``:ref:`my-label```",
+        ],
+    )
+    def test_unreferenced_target_is_reported(self, text: str, tmp_path: pathlib.Path) -> None:
+        """Test target without a reference is still reported."""
+        source = f".. _my-label:\n\nTitle\n=====\n\n{text}\n"
+
+        result = self._get_messages(source, tmp_path)
+
+        assert result == ['(INFO/1) Hyperlink target "my-label" is not referenced.']
+
+    @pytest.mark.skipif(not _extras.SPHINX_INSTALLED, reason="Depends on sphinx extra.")
+    def test_only_unreferenced_of_chained_targets_is_reported(self, tmp_path: pathlib.Path) -> None:
+        """Test chained targets are handled separately."""
+        source = ".. _first:\n.. _second:\n\nTitle\n=====\n\n:ref:`first`\n"
+
+        result = self._get_messages(source, tmp_path)
+
+        assert result == ['(INFO/1) Hyperlink target "second" is not referenced.']
+
+    @pytest.mark.skipif(not _extras.SPHINX_INSTALLED, reason="Depends on sphinx extra.")
+    def test_external_target_is_reported(self, tmp_path: pathlib.Path) -> None:
+        """Test external target is reported, because Sphinx roles cannot reference it."""
+        source = ".. _my-label: https://example.com\n\n:ref:`my-label`\n"
+
+        result = self._get_messages(source, tmp_path)
+
+        assert result == ['(INFO/1) Hyperlink target "my-label" is not referenced.']
