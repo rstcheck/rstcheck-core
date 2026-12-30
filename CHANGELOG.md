@@ -19,6 +19,10 @@ NOTE: please use them in this order.
 
 [diff v1.3.2...main](https://github.com/rstcheck/rstcheck-core/compare/v1.3.2...main)
 
+### Bugfixes
+
+- Fixed inline `ignore-*` comments of one file being applied to other files checked afterwards
+
 ## [v1.3.2 (2026-08-23)](https://github.com/rstcheck/rstcheck-core/releases/v1.3.2)
 
 [diff v1.3.1...v1.3.2](https://github.com/rstcheck/rstcheck-core/compare/v1.3.1...v1.3.2)

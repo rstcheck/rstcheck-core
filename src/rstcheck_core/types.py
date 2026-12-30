@@ -40,6 +40,8 @@ def construct_ignore_dict(
 ) -> IgnoreDict:
     """Create an :py:class:`IgnoreDict` with passed values or defaults.
 
+    The passed lists are copied, so that changing the result does not change the passed values.
+
     :param messages: Value for :py:attr:`IgnoreDict.messages`;
         :py:obj:`None` results in an empty list; defaults to :py:obj:`None`
     :param directives: Value for :py:attr:`IgnoreDict.directives`;
@@ -52,10 +54,10 @@ def construct_ignore_dict(
     """
     return IgnoreDict(
         messages=messages,
-        languages=languages if languages is not None else [],
-        directives=directives if directives is not None else [],
-        roles=roles if roles is not None else [],
-        substitutions=substitutions if substitutions is not None else [],
+        languages=list(languages) if languages is not None else [],
+        directives=list(directives) if directives is not None else [],
+        roles=list(roles) if roles is not None else [],
+        substitutions=list(substitutions) if substitutions is not None else [],
     )
 
 

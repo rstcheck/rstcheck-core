@@ -183,7 +183,8 @@ def check_source(
     if isinstance(source_origin, pathlib.Path) and source_origin.name == "-":
         source_origin = "<stdin>"
     logger.info("Check source from '%s'", source_origin)
-    ignores = ignores or types.construct_ignore_dict()
+    # NOTE: Copy to not leak the inline config of this source into other sources.
+    ignores = types.construct_ignore_dict(**ignores) if ignores else types.construct_ignore_dict()
     ignores["directives"].extend(
         inline_config.find_ignored_directives(
             source, source_origin, warn_unknown_settings=warn_unknown_settings
