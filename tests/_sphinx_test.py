@@ -60,6 +60,18 @@ class TestSphinxDirectiveAndRoleGetter:
     @staticmethod
     @pytest.mark.skipif(not _extras.SPHINX_INSTALLED, reason="Depends on sphinx extra.")
     @pytest.mark.usefixtures("patch_docutils_directives_and_roles_dict")
+    def test_standard_domain_is_loaded() -> None:
+        """Test standard domain is loaded."""
+        (result_directives, result_roles) = _sphinx.get_sphinx_directives_and_roles()  # act
+
+        assert "glossary" in result_directives
+        assert "std:glossary" in result_directives
+        assert "ref" in result_roles
+        assert "std:ref" in result_roles
+
+    @staticmethod
+    @pytest.mark.skipif(not _extras.SPHINX_INSTALLED, reason="Depends on sphinx extra.")
+    @pytest.mark.usefixtures("patch_docutils_directives_and_roles_dict")
     def test_c_domain_is_loaded() -> None:
         """Test C domain is loaded."""
         (result_directives, result_roles) = _sphinx.get_sphinx_directives_and_roles()  # act
