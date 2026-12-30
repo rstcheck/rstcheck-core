@@ -10,7 +10,7 @@ import typing as t
 
 import pytest
 
-from rstcheck_core import _extras, checker, config
+from rstcheck_core import _extras, checker, config, types
 from tests.conftest import EXAMPLES_DIR
 
 
@@ -368,3 +368,51 @@ class TestInlineFlowControlComments:
         assert len(result) == 1
         err_msgs = "  ".join([e["message"] for e in result])
         assert len(re.findall(r"'\(' was never closed", err_msgs)) == 1
+
+
+class TestInlineConfigIsolation:
+    """Test inline config only applies to the source it is written in."""
+
+    @staticmethod
+    def test_inline_config_does_not_affect_other_files(tmp_path: pathlib.Path) -> None:
+        """Test inline config of one file is not applied to the next file."""
+        file_with_config = tmp_path / "with_config.rst"
+        file_with_config.write_text(
+            ".. rstcheck: ignore-languages=json\n"
+            ".. rstcheck: ignore-directives=custom-directive\n"
+            ".. rstcheck: ignore-roles=custom-role\n"
+            ".. rstcheck: ignore-substitutions=custom-substitution\n"
+        )
+        file_without_config = tmp_path / "without_config.rst"
+        file_without_config.write_text(
+            ".. custom-directive::\n\n"
+            ":custom-role:`text` |custom-substitution|\n\n"
+            '.. code-block:: json\n\n   {"key": }\n'
+        )
+        init_config = config.RstcheckConfig(
+            ignore_languages="cpp",
+            ignore_directives="other",
+            ignore_roles="other",
+            ignore_substitutions="other",
+        )
+        expected = checker.check_file(file_without_config, init_config.model_copy(deep=True))
+
+        result_with_config = checker.check_file(file_with_config, init_config)
+        result = checker.check_file(file_without_config, init_config)
+
+        assert not result_with_config
+        assert result == expected
+        messages = "\n".join(e["message"] for e in result)
+        assert "(json) Expecting value" in messages
+        assert 'Unknown directive type "custom-directive"' in messages
+        assert 'Unknown interpreted text role "custom-role"' in messages
+        assert 'Undefined substitution referenced: "custom-substitution"' in messages
+
+    @staticmethod
+    def test_check_source_does_not_modify_ignores() -> None:
+        """Test passed ignores are not modified."""
+        ignores = types.construct_ignore_dict(languages=["cpp"])
+
+        list(checker.check_source(".. rstcheck: ignore-languages=json\n", ignores=ignores))
+
+        assert ignores == types.construct_ignore_dict(languages=["cpp"])
